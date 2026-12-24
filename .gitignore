@@ -17,3 +17,6 @@ Desktop.ini
 npm-debug.log*
 .env
 .env.*
+
+# 本地工作区数据
+.workbuddy/
