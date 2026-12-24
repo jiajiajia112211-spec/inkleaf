@@ -46,6 +46,25 @@ function pxVar(node, name) {
   } catch { return 0; }
 }
 
+/* 直接量安全区：把 env() 写在普通 padding 上再用探针测量。
+   原因：--st 等自定义属性写成 env(...) 时，部分 WebKit 版本 getComputedStyle 返回的是
+   "env(safe-area-inset-top, 0px)" 字面量，parseFloat 得 NaN → 阅读器顶部/底部被灵动岛与 Home 横条压住。 */
+let _insetProbe = null;
+function safeInsets() {
+  try {
+    if (!_insetProbe || !_insetProbe.isConnected) {
+      _insetProbe = document.createElement('div');
+      _insetProbe.setAttribute('aria-hidden', 'true');
+      _insetProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;' +
+        'padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);';
+      document.body.appendChild(_insetProbe);
+    }
+    const cs = getComputedStyle(_insetProbe);
+    const px = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
+    return { st: px(cs.paddingTop), sr: px(cs.paddingRight), sb: px(cs.paddingBottom), sl: px(cs.paddingLeft) };
+  } catch { return { st: 0, sr: 0, sb: 0, sl: 0 }; }
+}
+
 function safeCloneProgress(p) {
   if (!p) return null;
   return { locator: p.locator ? { ...p.locator } : null, ratio: p.ratio, updatedAt: p.updatedAt };
@@ -636,7 +655,7 @@ function applyTextVars() {
   const root = R.root;
   const appW = root.clientWidth || window.innerWidth;
   const appH = root.clientHeight || window.innerHeight;
-  const st = pxVar(root, '--st'), sb = pxVar(root, '--sb'), sl = pxVar(root, '--sl'), sr = pxVar(root, '--sr');
+  const { st, sb, sl, sr } = safeInsets();
   const rs = S.reader;
   const margin = clamp(Number(rs.margin) || 24, 12, 48);
   const effW = Math.min(appW, 700);
@@ -1266,7 +1285,7 @@ function buildScrollDom() {
 function applyScrollVars() {
   if (!R || !R.scrollEl) return;
   const root = R.root;
-  const st = pxVar(root, '--st'), sb = pxVar(root, '--sb'), sl = pxVar(root, '--sl'), sr = pxVar(root, '--sr');
+  const { st, sb, sl, sr } = safeInsets();
   const margin = clamp(Number(S.reader.margin) || 24, 12, 48);
   const sc = R.scrollEl;
   sc.style.setProperty('--scroll-t', `${st + 52}px`);

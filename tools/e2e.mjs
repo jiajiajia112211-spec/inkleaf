@@ -360,12 +360,12 @@ async function main() {
     if (!reg) return { supported: true, ready: false };
     const keys = await caches.keys();
     let cached = 0;
-    const c = await caches.open('inkleaf-shell-v1.0.1');
+    const c = await caches.open('inkleaf-shell-v1.0.2');
     cached = (await c.keys()).length;
     return { supported: true, ready: true, active: !!reg.active, controller: !!navigator.serviceWorker.controller, keys, cached };
   });
   check('SW：已注册并激活', !!sw.ready && sw.active, JSON.stringify(sw));
-  check('SW：缓存名与条目数正确', (sw.keys || []).includes('inkleaf-shell-v1.0.1') && sw.cached === 27, `cached=${sw.cached}`);
+  check('SW：缓存名与条目数正确', (sw.keys || []).includes('inkleaf-shell-v1.0.2') && sw.cached === 27, `cached=${sw.cached}`);
 
   // 首次安装：全新上下文里 SW 接管（clients.claim）不应触发页面刷新
   {
@@ -408,6 +408,84 @@ async function main() {
     check('离线：断网重载仍可用', false, e.message);
   } finally {
     await context.setOffline(false);
+  }
+
+  /* ---------- 12. 横屏铺满 / 桌面画框 / 安全区 ---------- */
+  {
+    // 手机横屏（触屏、无 hover）：#app 与漫画舞台都必须铺满整屏，不出现桌面手机画框
+    const lctx = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    const lp = await lctx.newPage();
+    const lerrs = [];
+    lp.on('pageerror', (e) => lerrs.push(String(e)));
+    await lp.goto(BASE, { waitUntil: 'domcontentloaded' });
+    await lp.waitForFunction(() => window.__ink && window.__ink.app.books.length >= 2, null, { timeout: 20000 });
+    await sleep(700);
+    if (await lp.locator('#home-guide .hg-x').count()) await lp.locator('#home-guide .hg-x').click();
+    await sleep(400);
+    const lgeo = await lp.evaluate(() => {
+      const app = document.getElementById('app').getBoundingClientRect();
+      const tab = document.getElementById('tabbar').getBoundingClientRect();
+      return { appW: Math.round(app.width), appH: Math.round(app.height), tabW: Math.round(tab.width), coarse: matchMedia('(pointer: coarse)').matches, vw: innerWidth };
+    });
+    check('横屏：书架铺满整屏（无桌面画框）', lgeo.appW === 844 && lgeo.appH === 390 && lgeo.tabW === 844, JSON.stringify(lgeo));
+    await lp.locator('.book-card', { hasText: '灯与狐狸' }).first().click();
+    await lp.waitForSelector('#reader:not(.hidden) .comic-view');
+    await lp.waitForSelector('#reader .comic-stage img');
+    await sleep(900);
+    const cgeo = await lp.evaluate(() => {
+      const cv = document.querySelector('#reader .comic-view').getBoundingClientRect();
+      const st = document.querySelector('#reader .comic-stage').getBoundingClientRect();
+      const img = document.querySelector('#reader .comic-stage img').getBoundingClientRect();
+      return { cvW: Math.round(cv.width), cvH: Math.round(cv.height), stW: Math.round(st.width), stH: Math.round(st.height), imgW: Math.round(img.width), imgH: Math.round(img.height) };
+    });
+    check('横屏：漫画阅读器铺满整屏', cgeo.cvW === 844 && cgeo.cvH === 390 && cgeo.stW === 844 && cgeo.stH === 390 && cgeo.imgH > 300, JSON.stringify(cgeo));
+    check('横屏：无运行时错误', lerrs.length === 0, lerrs.slice(0, 3).join(' | '));
+    await lctx.close();
+  }
+  {
+    // 桌面（宽屏 + 鼠标）：仍保留居中手机画框
+    const dctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const dp = await dctx.newPage();
+    await dp.goto(BASE, { waitUntil: 'domcontentloaded' });
+    await dp.waitForFunction(() => !!window.__ink, null, { timeout: 20000 });
+    await sleep(500);
+    const dgeo = await dp.evaluate(() => {
+      const r = document.getElementById('app').getBoundingClientRect();
+      return { w: Math.round(r.width), fine: matchMedia('(pointer: fine)').matches && matchMedia('(hover: hover)').matches };
+    });
+    check('桌面：宽屏鼠标环境仍为居中手机画框', dgeo.w === (dgeo.fine ? 430 : 1280), JSON.stringify(dgeo));
+    await dctx.close();
+  }
+  {
+    // 模拟 iPhone 安全区（上 62 / 下 34）：书架与阅读器都要避开状态栏与 Home 横条
+    const sctx = await browser.newContext({ viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    const sp = await sctx.newPage();
+    let cdpOk = true;
+    try {
+      const cdp = await sctx.newCDPSession(sp);
+      await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 62, bottom: 34, left: 0, right: 0 } });
+    } catch { cdpOk = false; }
+    await sp.goto(BASE, { waitUntil: 'domcontentloaded' });
+    await sp.waitForFunction(() => window.__ink && window.__ink.app.books.length >= 2, null, { timeout: 20000 });
+    await sleep(700);
+    if (await sp.locator('#home-guide .hg-x').count()) await sp.locator('#home-guide .hg-x').click();
+    await sleep(400);
+    const safe = await sp.evaluate(() => {
+      const title = document.querySelector('.lib-head h1').getBoundingClientRect();
+      const tab = document.getElementById('tabbar');
+      return { titleTop: Math.round(title.top), tabPb: getComputedStyle(tab).paddingBottom, st: getComputedStyle(document.documentElement).getPropertyValue('--st').trim(), sb: getComputedStyle(document.documentElement).getPropertyValue('--sb').trim() };
+    });
+    check('安全区：书架顶部标题与底部导航避开状态栏/Home 横条', !cdpOk || (safe.titleTop >= 62 && safe.tabPb === '34px'), `cdp=${cdpOk} ` + JSON.stringify(safe));
+    await sp.locator('.book-card', { hasText: '纸上的灯' }).first().click();
+    await sp.waitForSelector('#reader:not(.hidden) .r-flow');
+    await sleep(900);
+    const rsafe = await sp.evaluate(() => {
+      const head = document.querySelector('#reader .r-head-text').getBoundingClientRect();
+      const foot = document.querySelector('#reader .r-foot-text').getBoundingClientRect();
+      return { headTop: Math.round(head.top), footBottom: Math.round(foot.bottom), vh: innerHeight };
+    });
+    check('安全区：阅读器页眉页脚避开状态栏与 Home 横条', !cdpOk || (rsafe.headTop >= 62 && rsafe.footBottom <= 874 - 34), `cdp=${cdpOk} ` + JSON.stringify(rsafe));
+    await sctx.close();
   }
 
   check('全程无 console.error / pageerror', errors.length === 0, errors.slice(0, 6).join(' || '));
