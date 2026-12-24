@@ -1,0 +1,19 @@
+# 依赖与本地环境
+node_modules/
+.venv/
+venv/
+__pycache__/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+
+# 日志与临时文件
+*.log
+npm-debug.log*
+.env
+.env.*

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>墨页 · 本地阅读</title>
+  <meta name="description" content="本地优先的小说与漫画阅读器，离线可用，数据只留在本机。">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F3EE">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0F1113">
+  <meta name="color-scheme" content="light dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="墨页">
+  <meta name="format-detection" content="telephone=no, email=no, address=no">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
+                 img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self';
+                 connect-src 'self'; worker-src 'self'; manifest-src 'self';
+                 base-uri 'self'; form-action 'none'; object-src 'none'">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/app.css">
+  <link rel="stylesheet" href="./css/reader.css">
+</head>
+<body>
+  <!-- 启动占位：应用名 + 极细进度线，不依赖外部资源；main.js 初始化完成后淡出 -->
+  <div id="boot" aria-hidden="true">
+    <div class="boot-name">墨页</div>
+    <div class="boot-sub">本地阅读</div>
+    <div class="boot-line"></div>
+  </div>
+
+  <div id="app">
+    <section id="view-library" class="view active" aria-label="书架"></section>
+    <section id="view-foot" class="view" aria-label="足迹"></section>
+    <section id="view-me" class="view" aria-label="我的"></section>
+
+    <nav id="tabbar" aria-label="主导航">
+      <button class="tab active" data-tab="library" type="button" aria-label="书架">
+        <svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h4A1.5 1.5 0 0 1 11 5.5v13a.5.5 0 0 1-.5.5h-5A1.5 1.5 0 0 1 4 17.5z"/><path d="M13 5.5A1.5 1.5 0 0 1 14.5 4h4A1.5 1.5 0 0 1 20 5.5v13a.5.5 0 0 1-.5.5h-5a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M7.5 8h0M16.5 8h0"/></svg>
+        <span>书架</span>
+      </button>
+      <button class="tab" data-tab="foot" type="button" aria-label="足迹">
+        <svg viewBox="0 0 24 24"><path d="M5 19V11"/><path d="M10 19V5"/><path d="M15 19v-6"/><path d="M20 19V8"/><path d="M3.5 19h17"/></svg>
+        <span>足迹</span>
+      </button>
+      <button class="tab" data-tab="me" type="button" aria-label="我的">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.4c.8-3.3 3.6-5.2 7.2-5.2s6.4 1.9 7.2 5.2"/></svg>
+        <span>我的</span>
+      </button>
+    </nav>
+
+    <div id="home-guide" class="hidden" role="region" aria-label="添加到主屏幕引导"></div>
+    <div id="toast-host" aria-live="polite"></div>
+    <div id="sheet-host" class="overlay-host hidden"></div>
+    <div id="dialog-host" class="hidden"></div>
+    <div id="reader" class="hidden"></div>
+    <div id="lock-host" class="overlay-host hidden"></div>
+
+    <!-- 应用切换遮罩：纯色 + 图标，无书名/封面/正文，无动画 -->
+    <div id="privacy-mask" class="hidden" aria-hidden="true">
+      <div class="pm-icon"><img src="./icons/icon-192.png" alt=""></div>
+      <div class="pm-name">墨页</div>
+    </div>
+  </div>
+
+  <input id="file-input" type="file" multiple hidden
+         accept=".txt,.epub,.zip,.cbz,text/plain,application/epub+zip,application/zip">
+  <input id="restore-input" type="file" accept=".json,application/json" hidden>
+  <input id="logo-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+
+  <noscript>
+    <div style="padding:40px 24px;text-align:center;font-family:sans-serif;">墨页需要启用 JavaScript 才能运行。</div>
+  </noscript>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

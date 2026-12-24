@@ -1,0 +1,145 @@
+/* tokens.css — 设计令牌（全站唯一来源）：浅/深色、阅读主题、字体、圆角、动效 */
+
+:root {
+  color-scheme: light;
+  /* 浅色（默认，纸白暖调） */
+  --bg: #F5F3EE;
+  --surface: #FFFFFF;
+  --surface-2: #EFECE5;
+  --text: #1B1B1F;
+  --text-2: #6E6E73;
+  --text-3: #A3A1A6;
+  --line: rgba(60, 60, 67, .14);
+  --accent: #2F6B5E;
+  --accent-soft: rgba(47, 107, 94, .12);
+  --accent-fg: #FFFFFF;
+  --danger: #D24A3D;
+  --danger-soft: rgba(210, 74, 61, .10);
+  --scrim: rgba(20, 18, 14, .42);
+  --glass: rgba(250, 249, 245, .82);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, .04), 0 6px 20px rgba(40, 30, 15, .06);
+  --shadow-float: 0 12px 40px rgba(0, 0, 0, .18);
+  --cover-default: #E7E2D8;
+
+  /* 圆角 */
+  --r-card: 16px;
+  --r-sheet: 20px;
+  --r-cover: 8px;
+  --r-btn: 12px;
+  --r-input: 10px;
+
+  /* 字体 */
+  --font-ui: -apple-system, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+  --font-serif: "Songti SC", "STSong", "Songti TC", "SimSun", serif;
+  --font-kai: "Kaiti SC", "STKaiti", "KaiTi", serif;
+  --font-yuan: "Yuanti SC", "PingFang SC", sans-serif;
+
+  /* 动效 */
+  --ease: cubic-bezier(.32, .72, 0, 1);
+  --dur-sheet: 320ms;
+  --dur-cover: 360ms;
+  --dur-hud: 200ms;
+  --dur-page: 240ms;
+  --dur-theme: 200ms;
+
+  /* 安全区（禁止写死 47 / 62 / 34） */
+  --st: env(safe-area-inset-top, 0px);
+  --sb: env(safe-area-inset-bottom, 0px);
+  --sl: env(safe-area-inset-left, 0px);
+  --sr: env(safe-area-inset-right, 0px);
+  --tabbar-h: 49px;
+  --app-w: 480px;
+
+  /* 延迟到交互后绘制，避免首屏阻塞 */
+  --tap: rgba(60, 60, 67, .08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0F1113;
+    --surface: #1B1D21;
+    --surface-2: #25282D;
+    --text: #F2F2F4;
+    --text-2: #9A9AA1;
+    --text-3: #6C6C73;
+    --line: rgba(255, 255, 255, .12);
+    --accent: #74B8A8;
+    --accent-soft: rgba(116, 184, 168, .16);
+    --accent-fg: #0F1113;
+    --danger: #F07062;
+    --danger-soft: rgba(240, 112, 98, .14);
+    --scrim: rgba(0, 0, 0, .6);
+    --glass: rgba(22, 24, 27, .82);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .28);
+    --shadow-float: 0 12px 40px rgba(0, 0, 0, .5);
+    --cover-default: #2A2C30;
+    --tap: rgba(255, 255, 255, .08);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0F1113;
+  --surface: #1B1D21;
+  --surface-2: #25282D;
+  --text: #F2F2F4;
+  --text-2: #9A9AA1;
+  --text-3: #6C6C73;
+  --line: rgba(255, 255, 255, .12);
+  --accent: #74B8A8;
+  --accent-soft: rgba(116, 184, 168, .16);
+  --accent-fg: #0F1113;
+  --danger: #F07062;
+  --danger-soft: rgba(240, 112, 98, .14);
+  --scrim: rgba(0, 0, 0, .6);
+  --glass: rgba(22, 24, 27, .82);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .28);
+  --shadow-float: 0 12px 40px rgba(0, 0, 0, .5);
+  --cover-default: #2A2C30;
+  --tap: rgba(255, 255, 255, .08);
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+
+/* 阅读主题：既是阅读器根节点上的属性，也可供样式预览使用 */
+[data-rt="paper"] {
+  --r-bg: #FAF7F0; --r-fg: #2B2A26; --r-muted: #8A857B;
+  --r-surface: #FFFDF8; --r-panel: rgba(250, 247, 240, .92); --r-glass: rgba(250, 247, 240, .86);
+  --r-line: rgba(43, 42, 38, .12); --r-accent: #2F6B5E; --r-accent-soft: rgba(47, 107, 94, .12);
+  --r-tap: rgba(43, 42, 38, .07); --r-on-accent: #FFFFFF;
+}
+[data-rt="sepia"] {
+  --r-bg: #F4ECD8; --r-fg: #3B3327; --r-muted: #8E8270;
+  --r-surface: #FBF4E3; --r-panel: rgba(244, 236, 216, .93); --r-glass: rgba(244, 236, 216, .86);
+  --r-line: rgba(59, 51, 39, .14); --r-accent: #7A5C33; --r-accent-soft: rgba(122, 92, 51, .14);
+  --r-tap: rgba(59, 51, 39, .07); --r-on-accent: #FFFFFF;
+}
+[data-rt="green"] {
+  --r-bg: #DDE8D6; --r-fg: #2E3A2D; --r-muted: #788773;
+  --r-surface: #E8F0E2; --r-panel: rgba(221, 232, 214, .93); --r-glass: rgba(221, 232, 214, .86);
+  --r-line: rgba(46, 58, 45, .14); --r-accent: #3F6B4F; --r-accent-soft: rgba(63, 107, 79, .14);
+  --r-tap: rgba(46, 58, 45, .07); --r-on-accent: #FFFFFF;
+}
+[data-rt="night"] {
+  --r-bg: #16171A; --r-fg: #B8BCC4; --r-muted: #6F737B;
+  --r-surface: #1F2125; --r-panel: rgba(26, 28, 32, .94); --r-glass: rgba(26, 28, 32, .86);
+  --r-line: rgba(255, 255, 255, .11); --r-accent: #74B8A8; --r-accent-soft: rgba(116, 184, 168, .16);
+  --r-tap: rgba(255, 255, 255, .07); --r-on-accent: #101214;
+}
+[data-rt="black"] {
+  --r-bg: #000000; --r-fg: #9B9B9B; --r-muted: #5E5E5E;
+  --r-surface: #0D0D0D; --r-panel: rgba(12, 12, 12, .96); --r-glass: rgba(12, 12, 12, .9);
+  --r-line: rgba(255, 255, 255, .1); --r-accent: #8A8A8A; --r-accent-soft: rgba(255, 255, 255, .1);
+  --r-tap: rgba(255, 255, 255, .06); --r-on-accent: #000000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-sheet: 80ms;
+    --dur-cover: 0ms;
+    --dur-hud: 60ms;
+    --dur-page: 80ms;
+    --dur-theme: 60ms;
+  }
+}
