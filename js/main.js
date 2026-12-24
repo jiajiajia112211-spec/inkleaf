@@ -755,9 +755,10 @@ function registerServiceWorker() {
   const okProto = proto === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
   if (!okProto) return;
 
+  // 注意：首次安装时 clients.claim() 同样会触发 controllerchange；只有用户点了「立即更新」
+  // 才刷新页面，避免打断首次访问中的导入或阅读。
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (swRefreshing) return;
-    swRefreshing = true;
+    if (!swRefreshing) return;
     location.reload();
   });
 
@@ -768,6 +769,7 @@ function registerServiceWorker() {
         sticky: true,
         actionLabel: '立即更新',
         onAction: () => {
+          swRefreshing = true;
           try { worker.postMessage({ type: 'SKIP_WAITING' }); } catch (err) { console.warn(err); }
         },
       });

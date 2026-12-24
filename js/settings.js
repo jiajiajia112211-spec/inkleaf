@@ -7,7 +7,7 @@ import {
 import { toast, openSheet, closeSheet, actionSheet, confirmDialog, segmented, switchEl, el } from './ui.js';
 import { renderSecuritySection } from './privacy.js';
 
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.0.1';
 
 export const PAGE_MODES = [
   { value: 'slide', label: '滑动' },

@@ -1,8 +1,8 @@
 // sw.js — 墨页 Service Worker：预缓存全部静态资源，离线可用；所有地址均为相对 SW 自身的相对路径。
 // 每次修改壳文件（index.html / css / js / 图标 / manifest）必须递增 VERSION。
 
-const VERSION = 'v1.0.0';
-const CACHE = 'inkleaf-shell-v1.0.0'; // 与 VERSION 同步递增；字面量便于发布时直接检索
+const VERSION = 'v1.0.1';
+const CACHE = 'inkleaf-shell-v1.0.1'; // 与 VERSION 同步递增；字面量便于发布时直接检索
 
 const PRECACHE = [
   './',

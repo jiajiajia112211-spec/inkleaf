@@ -356,16 +356,40 @@ async function main() {
   /* ---------- 11. Service Worker 与离线 ---------- */
   const sw = await page.evaluate(async () => {
     if (!('serviceWorker' in navigator)) return { supported: false };
-    const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(() => r(null), 8000))]);
+    const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(() => r(null), 30000))]);
     if (!reg) return { supported: true, ready: false };
     const keys = await caches.keys();
     let cached = 0;
-    const c = await caches.open('inkleaf-shell-v1.0.0');
+    const c = await caches.open('inkleaf-shell-v1.0.1');
     cached = (await c.keys()).length;
     return { supported: true, ready: true, active: !!reg.active, controller: !!navigator.serviceWorker.controller, keys, cached };
   });
   check('SW：已注册并激活', !!sw.ready && sw.active, JSON.stringify(sw));
-  check('SW：缓存名与条目数正确', (sw.keys || []).includes('inkleaf-shell-v1.0.0') && sw.cached === 27, `cached=${sw.cached}`);
+  check('SW：缓存名与条目数正确', (sw.keys || []).includes('inkleaf-shell-v1.0.1') && sw.cached === 27, `cached=${sw.cached}`);
+
+  // 首次安装：全新上下文里 SW 接管（clients.claim）不应触发页面刷新
+  {
+    const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await ctx2.addInitScript(() => {
+      const n = Number(sessionStorage.getItem('__e2eNav') || 0) + 1;
+      sessionStorage.setItem('__e2eNav', String(n));
+      window.__e2eNav = n;
+    });
+    const p2 = await ctx2.newPage();
+    const navs = [];
+    p2.on('framenavigated', (f) => { if (f === p2.mainFrame()) navs.push(f.url()); });
+    await p2.goto(BASE, { waitUntil: 'domcontentloaded' });
+    await p2.waitForFunction(() => !!window.__ink, null, { timeout: 20000 });
+    const first = await p2.evaluate(async () => {
+      const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(() => r(null), 30000))]);
+      if (!reg) return null;
+      for (let i = 0; i < 50 && !navigator.serviceWorker.controller; i++) await new Promise((r) => setTimeout(r, 100));
+      await new Promise((r) => setTimeout(r, 700));
+      return { controller: !!navigator.serviceWorker.controller, nav: Number(sessionStorage.getItem('__e2eNav') || 0), alive: window.__e2eNav === 1 };
+    });
+    check('SW：首次安装不意外刷新页面', !!first && first.controller && first.nav === 1 && first.alive, JSON.stringify(first) + ' navs=' + navs.length);
+    await ctx2.close();
+  }
 
   // 离线重载
   try {

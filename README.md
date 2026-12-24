@@ -3,7 +3,7 @@
 一个**本地优先、离线可用、零框架、零外部请求**的 iOS 阅读器 PWA：把 TXT / EPUB 小说与 ZIP / CBZ 漫画放进浏览器本机，像 App 一样从主屏幕启动阅读。
 
 - 线上地址：<https://jiajiajia112211-spec.github.io/inkleaf/>
-- 版本：`1.0.0`（`sw.js` 缓存名 `inkleaf-shell-v1.0.0`）
+- 版本：`1.0.1`（`sw.js` 缓存名 `inkleaf-shell-v1.0.1`；更新流程见「更新日志」）
 - 纯静态多文件站点：原生 ES Modules + CSS 变量，**没有构建步骤、没有 npm 运行时依赖、没有 CDN / 在线字体 / 统计脚本**。
 
 ---
@@ -83,11 +83,11 @@ npx serve -l 8080 .
 | 项目 | 命令 | 结果 |
 | --- | --- | --- |
 | 单元测试（纯逻辑） | `node --test tests/*.test.mjs` | **18 项全部通过** |
-| 无头浏览器端到端冒烟 | 先 `python -m http.server 8080`，再 `node tools/e2e.mjs http://127.0.0.1:8080/` | **37 项全部通过** |
+| 无头浏览器端到端冒烟 | 先 `python -m http.server 8080`，再 `node tools/e2e.mjs http://127.0.0.1:8080/` | **38 项全部通过** |
 | 界面截图 | `docs/screenshots/` | 16 张（390×844 与 402×874 各 8 张） |
 
 - `tests/ink.test.mjs` 覆盖：自然排序、漫画条目过滤（`__MACOSX` / 隐藏文件）、文件名清理、编码判定（UTF-8 BOM / UTF-16LE / GBK 字节）、文本规范化、章节正则与自动分章偏移、4000 字兜底切块、短文单章、元数据提取、字数权重进度、EPUB 路径解析与图片地址分类、属性白名单、EPUB 嗅探、备份校验与统计归一、格式化与高亮。
-- `tools/e2e.mjs` 使用无头 Chromium（iPhone 390×844 视口、移动端 UA、触摸启用）在**真实页面**上走完整流程：冷启动与示例书自动导入 → 文字书分页 / 翻页 / 目录跳转 / 书签落库 / 样式面板 / 夜间切换 / 阅读设置面板 → 关闭写回进度并验证重新打开回到第三章 → 漫画加载与翻页 → 真实 `setInputFiles` 导入 UTF-8 TXT 与运行时生成的极简 EPUB（验证脚本 / `onclick` 被净化、本地图转 blob、外链移除）→ 恢复备份（进度 / 分组 / 统计 / 书签合并）→ 搜索过滤 → 「我的」与「足迹」渲染 → 导出备份下载并校验 JSON → 应用锁设置密码 → 手动上锁 → 输入密码解锁 → Service Worker 激活、缓存名 `inkleaf-shell-v1.0.0` 与 27 项缓存 → `setOffline(true)` 后重载仍先锁屏、解锁后书库可用 → 全程零 `console.error` / `pageerror`。
+- `tools/e2e.mjs` 使用无头 Chromium（iPhone 390×844 视口、移动端 UA、触摸启用）在**真实页面**上走完整流程：冷启动与示例书自动导入 → 文字书分页 / 翻页 / 目录跳转 / 书签落库 / 样式面板 / 夜间切换 / 阅读设置面板 → 关闭写回进度并验证重新打开回到第三章 → 漫画加载与翻页 → 真实 `setInputFiles` 导入 UTF-8 TXT 与运行时生成的极简 EPUB（验证脚本 / `onclick` 被净化、本地图转 blob、外链移除）→ 恢复备份（进度 / 分组 / 统计 / 书签合并）→ 搜索过滤 → 「我的」与「足迹」渲染 → 导出备份下载并校验 JSON → 应用锁设置密码 → 手动上锁 → 输入密码解锁 → Service Worker 激活、缓存名 `inkleaf-shell-v1.0.1` 与 27 项缓存 → **全新浏览器上下文**验证首次安装 `clients.claim()` 不触发页面刷新 → `setOffline(true)` 后重载仍先锁屏、解锁后书库可用 → 全程零 `console.error` / `pageerror`。
   - 该脚本是开发工具，依赖本机已安装的 Playwright Chromium；可用环境变量 `PLAYWRIGHT_MODULES` 指向含 `playwright-core` 的 `node_modules`，不随站点发布。
 - 验收明细、视口、截图清单与已知问题：见 [`docs/验收记录.md`](docs/验收记录.md)。
 - 真机专属项（主屏独立全屏、应用切换器快照、刘海 / 灵动岛安全区、面容认证）无法在无头环境中替真机验证，已在验收记录中单列，按第 10.7 节要求在 iPhone 上复核。
@@ -236,7 +236,7 @@ npx serve -l 8080 .
 
 **PWA 与交付**
 
-34. Service Worker 版本与缓存名单一来源：`VERSION = 'v1.0.0'`、`CACHE = 'inkleaf-shell-v1.0.0'`；发布新版本时必须同时递增 `sw.js` 的 `VERSION` / `CACHE`、更新 `PRECACHE` 清单与 `settings.js` 的 `APP_VERSION`。
+34. Service Worker 版本与缓存名单一来源：`VERSION = 'v1.0.1'`、`CACHE = 'inkleaf-shell-v1.0.1'`；发布新版本时必须同时递增 `sw.js` 的 `VERSION` / `CACHE`、更新 `PRECACHE` 清单与 `settings.js` 的 `APP_VERSION`。
 35. SW 安装后不调用 `skipWaiting`，由页面在 `updatefound` / `waiting` 时显示常驻 Toast「新版本已就绪 · 立即更新」，用户点击后向 waiting worker 发送 `SKIP_WAITING`，`controllerchange` 后重载页面。
 36. `sw.js` 注册条件为 `https:` 或 `localhost / 127.0.0.1`；其他环境（如局域网 HTTP）不注册也不报错。
 37. 非主屏首次访问显示「添加到主屏幕」引导条；点关闭或打开过引导后记录 `localStorage['inkleaf.homeGuideDismissedAt']`，7 天内不再出现；主屏模式始终不出现。
@@ -265,6 +265,12 @@ npx serve -l 8080 .
 
 ## 更新日志
 
+### v1.0.1 — 2026-12-24
+
+- 修复：首次安装 Service Worker 时 `clients.claim()` 触发 `controllerchange` 导致页面被无条件刷新，可能打断首次访问中的导入或阅读；现仅在用户点击「新版本已就绪 · 立即更新」后才刷新。
+- `sw.js` 缓存名改为字面量 `inkleaf-shell-v1.0.1`，`APP_VERSION` 同步为 `1.0.1`，`PRECACHE` 仍为 27 项。
+- 端到端冒烟新增「首次安装不意外刷新页面」用例（共 38 项），全部通过。
+
 ### v1.0.0 — 2026-12-24
 
 首个完整版本（M1–M4 合并交付）：
@@ -272,7 +278,7 @@ npx serve -l 8080 .
 - M1：PWA 壳、设计令牌、IndexedDB、TXT 导入 / 解码 / 分章、文字分页与四种翻页方式、进度定位器、Service Worker 预缓存与更新提示。
 - M2：EPUB 2/3 解析与净化、内嵌图片、漫画 ZIP / CBZ 阅读（预读 / 缩放 / 双页 / 日漫方向）、样式面板与设置面板、6 套阅读主题、目录与书签。
 - M3：书架管理（分组 / 排序 / 搜索 / 网格列表 / 多选 / 长按 / 详情 / 编辑元数据）、继续阅读卡、足迹统计、备份导出与合并恢复、待关联、存储用量 / 持久化 / 校验书库。
-- M4：应用锁（PBKDF2、自定义键盘、冷却、忘记密码清空）、WebAuthn 降级、私密分组、无痕阅读、隐私封面、应用切换遮罩、隐私模式总开关、主屏引导、关于与平台限制、图标、示例书、单元测试 18 项、端到端冒烟 37 项、双视口截图与验收记录。
+- M4：应用锁（PBKDF2、自定义键盘、冷却、忘记密码清空）、WebAuthn 降级、私密分组、无痕阅读、隐私封面、应用切换遮罩、隐私模式总开关、主屏引导、关于与平台限制、图标、示例书、单元测试 18 项、端到端冒烟 37 项（v1.0.1 起 38 项）、双视口截图与验收记录。
 
 ---
 
