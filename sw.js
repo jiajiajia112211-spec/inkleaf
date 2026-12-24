@@ -2,7 +2,7 @@
 // 每次修改壳文件（index.html / css / js / 图标 / manifest）必须递增 VERSION。
 
 const VERSION = 'v1.0.0';
-const CACHE = `inkleaf-shell-${VERSION}`;
+const CACHE = 'inkleaf-shell-v1.0.0'; // 与 VERSION 同步递增；字面量便于发布时直接检索
 
 const PRECACHE = [
   './',
